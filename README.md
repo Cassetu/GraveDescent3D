@@ -1,45 +1,43 @@
 <h1 align="center">DUNMERE: Grave Descent</h1>
 
-#### A 3D roguelite dungeon crawler with a narrative told through letters and journal entries.
-
-***
-
-## Table of Contents
-- [Game Usage](#game-usage)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Credits](#credits)
-- [Reporting Issues & Support](#reporting-issues--support)
-- [Contributing](#contributing)
-- [License](#license)
-
-***
+#### Realistic First Person Roguelite Dungeon Crawler
 
 ## Game Usage
-
 Play Dunmere here: [cassetu.itch.io/dunmere](https://cassetu.itch.io/dunmere)
+## Details
+### Controls: 
 
-Descend through procedurally arranged dungeon rooms, fight your way past a rotating cast of enemies, and spend your run's loot at shops and upgrade altars between floors. Along the way, unsent letters and journal entries unlock as you defeat bosses, slowly piecing together the story, although I still need to write in the story still.
-
-## Features
-*   **Dungeon Descent:** Room-by-room runs built around combat, exploration, and interactable objects like doors, altars, and shops.
-*   **Boss-Gated Narrative:** Letters and journal entries unlock after each boss, putting the story together gradually. (IN PROGRSS)
-*   **Progression:** Upgrade altars (permananet upgrades) and a shopkeeper let you build out your loadout mid-run.
-*   **Varied Enemies:** Multiple enemy types, from skeleton gladiators to larger boss-room monstrosities, each with their own behavior.
-
-## Tech Stack
-*   **Engine:** Godot 4.5 (Forward+ renderer)
-*   **Scripting:** GDScript
-*   **3D Assets:** A mix of original and Creative Commons-licensed models (see Credits.txt)
+* WASD/↑, ↓, →, and ← to move
+* Left click to attack
+* Space to roll
+* E to interact
+* R to toggle weapon (Sword <-> Torch)
+* Escape to toggle pause menu
+* 1, 2 to use consumables.
+### Contains: 
+* 4 Levels for Depth 1
+* 4 Enemy types
+* 1 Shop room
+* 1 Boss
+* 1 Level for Depth 2
+* Hyperrealistic Design
+* Roguelite First Person Gameplay
+* Save system
+### Quick Tutorial:
+1. Interact with Lectern to buy permanent upgrades using souls.
+2. Interact with shopkeeper ghost to buy temporary upgrades and consumables using shards.
+3. Earn souls and shards by defeating enemies.
+4. Souls persist across deaths and new runs, shards do not.
+5. There is a boss at the end of every depth level, upon beating one rewards many shards and the lore.
 
 ## Credits
-Third-party 3D models and sound effects are credited in [export/credits.md](export/credits.md).
+Everything is credited in [export/credits.md](export/credits.md).
 
 ## Reporting Issues & Support
 Create an issue on this [GitHub repository](https://github.com/Cassetu/GraveDescent3D/issues) or email **cassetunium@gmail.com** (Responses take 3-5 business days). Please include:
-*   A detailed description of the issue.
-*   Clear steps to reproduce the bug.
-*   Relevant screenshots or console error messages.
+*A detailed description of the issue.
+*Clear steps to reproduce the bug.
+*Relevant screenshots or console error messages.
 
 ## Contributing
 We currently aren't accepting contributions, but I appreciate your interest! If you have suggestions or feedback, please reach out to me at **cassetunium@gmail.com**

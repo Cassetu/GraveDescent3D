@@ -78,6 +78,7 @@ func plunge_attack(on_finish: Callable = Callable()) -> void:
 	_stop_at = -1.0
 	_hold_last_frame = false
 	_finished_callback = on_finish
+	anim_player.get_animation("Plunge Attack").loop_mode = Animation.LOOP_NONE
 	anim_player.play("Plunge Attack")
 
 func rear_attack(on_finish: Callable = Callable()) -> void:
@@ -85,6 +86,7 @@ func rear_attack(on_finish: Callable = Callable()) -> void:
 	_stop_at = -1.0
 	_hold_last_frame = false
 	_finished_callback = on_finish
+	anim_player.get_animation("Rear Attack").loop_mode = Animation.LOOP_NONE
 	anim_player.play("Rear Attack")
 
 func stagger() -> void:
@@ -107,6 +109,9 @@ func stop() -> void:
 	_stop_at = -1.0
 
 func _on_anim_finished(_anim_name: String) -> void:
-	if _current == "walk" or _current == "idle" or _current == "walk_backward":
+	if _current != "plunge_attack" and _current != "rear_attack":
 		return
-	_stop_at = -1.0
+	var cb := _finished_callback
+	_finished_callback = Callable()
+	if cb.is_valid():
+		cb.call()

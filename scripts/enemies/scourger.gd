@@ -7,6 +7,7 @@ var anim_controller: ScourgerAnim = null
 var _phase: EngagePhase = EngagePhase.APPROACH
 var _retreat_timer: float = 0.0
 var _is_leaping: bool = false
+var _last_anim_pos: float = 0.0
 
 @export var soul_drop: int = 3
 @export var shard_drop: int = 20
@@ -68,8 +69,9 @@ func _physics_process(delta: float) -> void:
 				velocity.z = move_toward(velocity.z, 0.0, delta * 10.0)
 
 		State.STAGGERED:
-			velocity.x = move_toward(velocity.x, 0.0, delta * 10.0)
-			velocity.z = move_toward(velocity.z, 0.0, delta * 10.0)
+			_tick_stagger(delta)
+			if state != State.STAGGERED:
+				_phase = EngagePhase.APPROACH
 
 	move_and_slide()
 
@@ -126,7 +128,7 @@ func _handle_locomotion_animations() -> void:
 		if anim_controller._current != "idle":
 			anim_controller.idle()
 
-func _process_hit_timings(delta: float) -> void:
+func _process_hit_timings(_delta: float) -> void:
 	if state != State.ATTACK or not anim_controller:
 		return
 	if not anim_controller.anim_player or not anim_controller.anim_player.is_playing():
@@ -134,18 +136,21 @@ func _process_hit_timings(delta: float) -> void:
 	var pos := anim_controller.anim_player.current_animation_position
 
 	if anim_controller._current == "plunge_attack":
-		if abs(pos - PLUNGE_LAUNCH_AT) < delta:
+		if _last_anim_pos < PLUNGE_LAUNCH_AT and pos >= PLUNGE_LAUNCH_AT:
 			_launch_plunge()
-		if abs(pos - PLUNGE_HIT_AT) < delta:
+		if _last_anim_pos < PLUNGE_HIT_AT and pos >= PLUNGE_HIT_AT:
 			_is_leaping = false
 			_perform_hit_check(plunge_damage_mult)
 
 	elif anim_controller._current == "rear_attack":
-		if abs(pos - REAR_HIT_AT) < delta:
+		if _last_anim_pos < REAR_HIT_AT and pos >= REAR_HIT_AT:
 			_perform_hit_check(rear_damage_mult)
+
+	_last_anim_pos = pos
 
 func _start_plunge() -> void:
 	state = State.ATTACK
+	_last_anim_pos = 0.0
 	velocity.x = 0.0
 	velocity.z = 0.0
 	if anim_controller:
@@ -153,6 +158,7 @@ func _start_plunge() -> void:
 
 func _start_rear_attack() -> void:
 	state = State.ATTACK
+	_last_anim_pos = 0.0
 	velocity.x = 0.0
 	velocity.z = 0.0
 	if anim_controller:

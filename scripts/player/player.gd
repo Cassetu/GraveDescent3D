@@ -433,7 +433,7 @@ func _tween_camera_hit(launch_dir: Vector3) -> void:
 	tween.tween_property(camera, "rotation:z", tilt, 0.05).set_trans(Tween.TRANS_SINE)
 	tween.tween_property(camera, "rotation:z", 0.0, 0.2).set_trans(Tween.TRANS_CUBIC)
 func _is_in_front(dir: Vector3) -> bool:
-	return dir.dot(-global_basis.z) > 0.4
+	return dir.dot(-global_basis.z) < -0.4
 func _critical_threshold() -> float:
 	return clamp(35.0 / float(max_hp), 0.05, 0.25)
 

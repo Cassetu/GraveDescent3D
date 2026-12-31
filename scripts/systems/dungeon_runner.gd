@@ -29,7 +29,7 @@ func _load_random_room() -> void:
 	var room_scene: PackedScene
 	var picked_path: String
 
-	if _rooms_completed >= rooms_until_boss:
+	if _rooms_completed >= rooms_until_boss and ResourceLoader.exists("res://scenes/levels/boss_%d.tscn" % depth):
 		room_scene = _pick_boss_room()
 		picked_path = "res://scenes/levels/boss_%d.tscn" % depth
 	else:

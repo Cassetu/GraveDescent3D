@@ -22,6 +22,8 @@ const STARTS := {
 @export var tired_time: float = 4.0
 @export var hit_reach: float = 4.0
 @export var lunge_speed: float = 6.0
+@export var catch_up_speed: float = 6.5
+@export var catch_up_distance: float = 10.0
 @export var armored_damage_mult: float = 0.25
 @export_range(0.0, 1.0) var hit_point: float = 0.5
 
@@ -61,6 +63,7 @@ func _physics_process(delta: float) -> void:
 
 	match mode:
 		Mode.BURST:
+			velocity.x = clamp(-global_position.x * 2.5, -5.0, 5.0)
 			if _clip_done():
 				_start_chase()
 		Mode.CHASE:
@@ -87,14 +90,16 @@ func _tick_boss_chase(delta: float) -> void:
 	if _clip_done():
 		_play(RUN)
 
-	if to_player.length() <= hit_reach * 0.8 or _timer <= 0.0:
+	var dist := to_player.length()
+	if dist <= hit_reach * 0.8 or (_timer <= 0.0 and dist <= catch_up_distance):
 		_swings_left = randi_range(1, 3)
 		_start_swing()
 		return
 
 	var dir := to_player.normalized()
-	velocity.x = dir.x * move_speed
-	velocity.z = dir.z * move_speed
+	var speed := catch_up_speed if dist > catch_up_distance else move_speed
+	velocity.x = dir.x * speed
+	velocity.z = dir.z * speed
 
 func _start_swing() -> void:
 	mode = Mode.ATTACK

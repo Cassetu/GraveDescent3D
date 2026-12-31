@@ -1,7 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=4 format=3 uid="uid://cyh4squv7tjq6"]
 
-[ext_resource type="Script" path="res://scripts/enemies/boss_skeleton.gd" id="1_otj14"]
-[ext_resource type="PackedScene" path="res://assets/enemies/boss_skeleton/tillagemon_boss_skeleton.glb" id="2_0t6rc"]
+[ext_resource type="Script" uid="uid://d0jh5hggueoxj" path="res://scripts/enemies/boss_skeleton.gd" id="1_otj14"]
+[ext_resource type="PackedScene" uid="uid://dwi1caeo5fuao" path="res://assets/enemies/boss_skeleton/tillagemon_boss_skeleton.glb" id="2_0t6rc"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_16bym"]
 radius = 1.2
@@ -9,6 +9,30 @@ height = 4.0
 
 [node name="BossSkeleton" type="CharacterBody3D" groups=["enemy"]]
 script = ExtResource("1_otj14")
+soul_drop = null
+shard_drop = null
+chase_time = null
+tired_time = null
+hit_reach = null
+lunge_speed = null
+catch_up_speed = null
+catch_up_distance = null
+armored_damage_mult = null
+hit_point = null
+max_hp = null
+move_speed = null
+attack_damage = null
+attack_range = null
+attack_cooldown = null
+knockback_recovery = null
+gravity = null
+can_patrol = null
+sight_range = null
+view_angle_degrees = null
+visibility_ratio_required = null
+patrol_radius = null
+counts_for_flanking = null
+turn_speed = null
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)

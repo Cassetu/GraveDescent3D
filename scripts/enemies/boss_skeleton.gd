@@ -33,6 +33,9 @@ var _swings_left: int = 0
 var _has_hit: bool = false
 var _anim: AnimationPlayer = null
 var _clip: String = ""
+var _step_timer: float = 0.0
+var _has_swung: bool = false
+var _breath: AudioStreamPlayer3D = null
 
 func _ready() -> void:
 	max_hp = 900
@@ -52,6 +55,7 @@ func _ready() -> void:
 func start() -> void:
 	mode = Mode.BURST
 	_has_hit = true
+	Sfx.play(self, "boss_roar", 4.0)
 	_play(PREFIX + "Attack_Base_05")
 
 func _physics_process(delta: float) -> void:
@@ -76,6 +80,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _start_chase() -> void:
+	_stop_breath()
 	mode = Mode.CHASE
 	_timer = chase_time
 	_play(RUN)
@@ -101,9 +106,15 @@ func _tick_boss_chase(delta: float) -> void:
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 
+	_step_timer -= delta
+	if _step_timer <= 0.0:
+		_step_timer = 0.4 if speed == catch_up_speed else 0.55
+		Sfx.play(self, "boss_step", 0.0, 0.08)
+
 func _start_swing() -> void:
 	mode = Mode.ATTACK
 	_has_hit = false
+	_has_swung = false
 	_swings_left -= 1
 	_play(PREFIX + "Attack_Base_0%d" % randi_range(1, 3))
 
@@ -119,6 +130,10 @@ func _tick_boss_attack(delta: float) -> void:
 			var dir := to_player.normalized()
 			velocity.x = dir.x * lunge_speed
 			velocity.z = dir.z * lunge_speed
+
+	if not _has_swung and progress >= hit_point - 0.12:
+		_has_swung = true
+		Sfx.play(self, "boss_swing", 0.0, 0.08)
 
 	if not _has_hit and progress >= hit_point:
 		_has_hit = true
@@ -137,6 +152,7 @@ func _tick_boss_attack(delta: float) -> void:
 func _start_tired() -> void:
 	mode = Mode.TIRED
 	_timer = tired_time
+	_breath = Sfx.play(self, "boss_breath")
 	_play(PREFIX + "Abnormal_Stun")
 
 func _tick_tired(delta: float) -> void:
@@ -157,6 +173,8 @@ func take_hit(damage: int, _knockback_dir: Vector3, _knockback_force: float = 6.
 
 func _die() -> void:
 	mode = Mode.DEAD
+	_stop_breath()
+	Sfx.play(self, "boss_death", 4.0)
 	state = State.DEAD
 	velocity = Vector3.ZERO
 	set_physics_process(false)
@@ -165,6 +183,12 @@ func _die() -> void:
 	GameManager.add_souls(soul_drop)
 	GameManager.add_shards(shard_drop)
 	get_parent().emit_signal("boss_defeated")
+
+func _stop_breath() -> void:
+	if is_instance_valid(_breath):
+		_breath.stop()
+		_breath.queue_free()
+	_breath = null
 
 func _play(clip: String) -> void:
 	if not _anim:

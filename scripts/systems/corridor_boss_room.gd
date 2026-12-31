@@ -392,6 +392,9 @@ func _smash_wall() -> void:
 	_breach_body.queue_free()
 	_player.apply_shake(0.14, 1.6)
 	var impact := Vector3(-4.8, 1.8, 18.0)
+	var burst_sound := Sfx.play(self, "wall_burst", 6.0)
+	if burst_sound:
+		burst_sound.position = impact
 
 	for shard in _shards:
 		var away := (shard.position - impact)
@@ -535,6 +538,7 @@ func _on_boss_defeated() -> void:
 
 func _open_gate() -> void:
 	_gate_opened = true
+	Sfx.play(exit_gate, "gate_raise", 4.0)
 	var tween := create_tween()
 	tween.tween_property(exit_gate, "position:y", 7.2, 2.8)\
 		.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)

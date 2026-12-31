@@ -154,6 +154,7 @@ func _process_hit_timings(_delta: float) -> void:
 
 func _start_plunge() -> void:
 	state = State.ATTACK
+	Sfx.play(self, "scourger_attack", -2.0, 0.1)
 	_last_anim_pos = 0.0
 	velocity.x = 0.0
 	velocity.z = 0.0
@@ -162,6 +163,7 @@ func _start_plunge() -> void:
 
 func _start_rear_attack() -> void:
 	state = State.ATTACK
+	Sfx.play(self, "scourger_attack", -2.0, 0.1)
 	_last_anim_pos = 0.0
 	velocity.x = 0.0
 	velocity.z = 0.0

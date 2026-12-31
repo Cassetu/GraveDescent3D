@@ -305,6 +305,7 @@ func _start_roll(direction: Vector3) -> void:
 	
 	
 	is_rolling = true
+	Sfx.play(self, "roll", -4.0, 0.08)
 	roll_timer = roll_duration
 	roll_cooldown_timer = roll_cooldown
 	roll_iframe_timer = roll_iframe_duration
@@ -362,7 +363,7 @@ func take_damage(amount: int, attack_direction: Vector3 = Vector3.ZERO, knockbac
 		return
 	
 	if is_blocking and _is_in_front(attack_direction):
-		# TODO: Play a shield block spark / chime effect here!
+		Sfx.play(self, "block", 0.0, 0.08)
 		return
 		
 	hp -= amount
@@ -372,6 +373,7 @@ func take_damage(amount: int, attack_direction: Vector3 = Vector3.ZERO, knockbac
 		h.take_damage_flash(hp, max_hp)
 	impact_sfx.pitch_scale = randf_range(0.9, 1)
 	impact_sfx.play()
+	Sfx.play(self, "player_hurt", -2.0, 0.06)
 	if blood_particles:
 		blood_particles.restart()
 	var flash_tween = create_tween()

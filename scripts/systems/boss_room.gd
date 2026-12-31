@@ -57,6 +57,7 @@ func _setup_and_play_intro() -> void:
 	
 	_boss.is_in_cutscene = false
 	_boss._enter_walking()
+	BossBar.attach(_boss, "CHAOS")
 
 func _on_boss_defeated() -> void:
 	var tween := create_tween()

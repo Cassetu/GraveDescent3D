@@ -15,6 +15,11 @@ var _last_picked_room_path: String = ""
 func _ready() -> void:	
 	depth = GameManager.current_depth
 	_rooms_completed = GameManager.rooms_completed
+	# TODO: remove later 
+	depth = 2
+	_rooms_completed = rooms_until_boss
+	GameManager.current_room_path = ""
+	# -
 	_player = preload("res://scenes/player.tscn").instantiate()
 	add_child(_player)
 	
@@ -110,6 +115,9 @@ func _on_room_exited(to_next_depth: bool) -> void:
 		_player.save_state()
 	_rooms_completed += 1
 	
+	if to_next_depth and not DirAccess.dir_exists_absolute("res://scenes/levels/depth_%d" % (depth + 1)):
+		GameManager.on_player_died()
+		return
 	if to_next_depth:
 		depth += 1
 		_rooms_completed = 0

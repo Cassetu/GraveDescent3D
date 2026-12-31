@@ -102,8 +102,12 @@ func _tick_engage(delta: float) -> void:
 				_phase = EngagePhase.RETREAT
 				_retreat_timer = 0.0
 			else:
-				velocity.x = to_player_dir.x * move_speed
-				velocity.z = to_player_dir.z * move_speed
+				nav_agent.target_position = _player.global_position
+				var step := nav_agent.get_next_path_position() - global_position
+				step.y = 0.0
+				var go := step.normalized() if step.length() > 0.1 else to_player_dir
+				velocity.x = go.x * move_speed
+				velocity.z = go.z * move_speed
 			_handle_locomotion_animations()
 
 		EngagePhase.RETREAT:

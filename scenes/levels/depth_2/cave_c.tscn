@@ -1,0 +1,49 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/cave_room.gd" id="1_5e6o8"]
+[ext_resource type="Environment" path="res://resources/env/cave_world_env.tres" id="2_0sbw0"]
+[ext_resource type="Script" path="res://scripts/systems/ambient_dungeon.gd" id="3_6u66v"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambient/rumble.mp3" id="4_ab138"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambient/rumble2.mp3" id="5_noy46"]
+[ext_resource type="PackedScene" path="res://scenes/scourger.tscn" id="6_4cqwv"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pas32"]
+size = Vector3(3, 3, 1.4)
+
+[node name="CaveC" type="Node3D"]
+script = ExtResource("1_5e6o8")
+cave_seed = 43
+chambers = Array[Vector3]([Vector3(0, 0, 4.5), Vector3(0, -24, 13), Vector3(0, -48, 4.5)])
+tunnels = Array[Vector4]([Vector4(0, -1, 0, -13), Vector4(0, -35, 0, -52)])
+pillars = Array[Vector3]([Vector3(-5, -19, 1.5), Vector3(5, -19, 1.5), Vector3(-5, -29, 1.5), Vector3(5, -29, 1.5), Vector3(0, -24, 2)])
+height = 7.0
+door_position = Vector3(0, 0, -53)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_0sbw0")
+
+[node name="AmbientManager" type="Node" parent="."]
+script = ExtResource("3_6u66v")
+ambient_sounds = Array[AudioStream]([ExtResource("4_ab138"), ExtResource("5_noy46")])
+
+[node name="SpawnPoint" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 2)
+
+[node name="Area3D" type="Area3D" parent="." groups=["room_exit"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -51.9)
+metadata/goes_deeper = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+shape = SubResource("BoxShape3D_pas32")
+
+[node name="Scourger1" parent="." instance=ExtResource("6_4cqwv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.3, -24)
+
+[node name="Scourger2" parent="." instance=ExtResource("6_4cqwv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.3, -24)
+
+[node name="Scourger3" parent="." instance=ExtResource("6_4cqwv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.3, -33)
+
+[node name="Scourger4" parent="." instance=ExtResource("6_4cqwv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.3, -15)

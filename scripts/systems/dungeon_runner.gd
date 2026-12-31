@@ -15,10 +15,10 @@ var _last_picked_room_path: String = ""
 func _ready() -> void:	
 	depth = GameManager.current_depth
 	_rooms_completed = GameManager.rooms_completed
-	# TODO: remove later 
-	depth = 2
-	_rooms_completed = rooms_until_boss
-	GameManager.current_room_path = ""
+	# TODO: for testing boss depth 2
+	#depth = 2
+	#_rooms_completed = rooms_until_boss
+	#GameManager.current_room_path = ""
 	# -
 	_player = preload("res://scenes/player.tscn").instantiate()
 	add_child(_player)

@@ -95,6 +95,8 @@ func _surface(u: float, z: float) -> Vector3:
 	var fine := _noise.get_noise_3dv(p * 2.2)
 	var depth: float = max(big * 1.6 + 0.35, -0.2) + (ridge * ridge - 0.6) * 0.55 + fine * 0.12
 	var fade := smoothstep(2.0, 6.0, absf(z - _gate_z))
+	var torch_z := floorf(z / SEG_LENGTH) * SEG_LENGTH + 6.0
+	fade *= smoothstep(0.5, 1.6, Vector2(p.y - 2.4, z - torch_z).length())
 	p += out * depth * fade
 	if u <= 0.001 or u >= 0.999:
 		p.y = -0.4
@@ -183,6 +185,7 @@ func _build_segment(k: int) -> void:
 		_solid(holder, Vector3(1, 7, SEG_LENGTH), Vector3(-4.7, 3.5, mid))
 
 	_scatter_rubble(holder, k)
+	_place_support(holder, k)
 	_place_torch(holder, k)
 
 func _ground_point(x: float, z: float) -> Vector3:
@@ -211,6 +214,12 @@ func _scatter_rubble(holder: Node3D, k: int) -> void:
 		rock.scale = Vector3(size, size * _rng.randf_range(0.45, 0.8), size * _rng.randf_range(0.7, 1.2))
 		holder.add_child(rock)
 
+func _place_support(holder: Node3D, k: int) -> void:
+	var z := k * SEG_LENGTH + 1.0
+	if absf(z - _gate_z) < 9.0:
+		return
+	Timber.support(holder, Vector3(0, 0, z), 0.0, 3.8, 3.8, 4.8, _rng)
+
 func _place_torch(holder: Node3D, k: int) -> void:
 	var z := k * SEG_LENGTH + 6.0
 	var side := 1.0 if posmod(k, 2) == 1 else -1.0
@@ -222,7 +231,7 @@ func _add_torch(holder: Node3D, side: float, z: float) -> void:
 	var wall := _surface(0.08 if side < 0.0 else 0.92, z)
 	var torch: Node3D = preload("res://scenes/sceneAssets/torch.tscn").instantiate()
 	holder.add_child(torch)
-	torch.transform = Transform3D(Basis(Vector3.UP, -side * PI / 2).scaled(Vector3.ONE * 1.4), Vector3(wall.x - side * 0.1, wall.y, z))
+	torch.transform = Transform3D(Basis(Vector3.UP, -side * PI / 2).scaled(Vector3.ONE * 1.4), Vector3(wall.x - side * 0.03, wall.y, z))
 
 func _build_cap(z: float, facing: float, mat: Material) -> void:
 	var st := SurfaceTool.new()

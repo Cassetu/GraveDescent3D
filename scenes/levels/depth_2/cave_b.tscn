@@ -1,11 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=8 format=3 uid="uid://bi8mq1r2b77u6"]
 
-[ext_resource type="Script" path="res://scripts/systems/cave_room.gd" id="1_a4xi4"]
-[ext_resource type="Environment" path="res://resources/env/cave_world_env.tres" id="2_3mewi"]
-[ext_resource type="Script" path="res://scripts/systems/ambient_dungeon.gd" id="3_vncyk"]
-[ext_resource type="AudioStream" path="res://assets/audio/ambient/rumble.mp3" id="4_f50w3"]
-[ext_resource type="AudioStream" path="res://assets/audio/ambient/rumble2.mp3" id="5_so2kd"]
-[ext_resource type="PackedScene" path="res://scenes/scourger.tscn" id="6_h7xu5"]
+[ext_resource type="Script" uid="uid://h5tiq2mocm0d" path="res://scripts/systems/cave_room.gd" id="1_a4xi4"]
+[ext_resource type="Environment" uid="uid://b0wgkhpyoglb6" path="res://resources/env/cave_world_env.tres" id="2_3mewi"]
+[ext_resource type="Script" uid="uid://no5xwun33ref" path="res://scripts/systems/ambient_dungeon.gd" id="3_vncyk"]
+[ext_resource type="AudioStream" uid="uid://bwecqjrffauao" path="res://assets/audio/ambient/rumble.mp3" id="4_f50w3"]
+[ext_resource type="AudioStream" uid="uid://dmgqx5cslkym7" path="res://assets/audio/ambient/rumble2.mp3" id="5_so2kd"]
+[ext_resource type="PackedScene" uid="uid://dcvxoa1fp2ayi" path="res://scenes/scourger.tscn" id="6_h7xu5"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lcmv7"]
 size = Vector3(3, 3, 1.4)

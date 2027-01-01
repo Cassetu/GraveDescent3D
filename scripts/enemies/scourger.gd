@@ -30,7 +30,7 @@ const REAR_HIT_AT := 1.17
 
 func _ready() -> void:
 	max_hp = 90
-	move_speed = 4.5
+	move_speed = 2.5
 	attack_damage = 14
 	attack_range = leap_trigger_range
 	hp = max_hp

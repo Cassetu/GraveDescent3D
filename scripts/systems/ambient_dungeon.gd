@@ -39,6 +39,5 @@ func _on_sound_timer_timeout(index: int) -> void:
 	if not player.playing:
 		player.pitch_scale = randf_range(0.9, 1.1)
 		player.play()
-		print("[AMBIENT] Playing sound index: ", index, " - ", player.stream.resource_path.get_file())
 		
 	_start_random_timer(index)

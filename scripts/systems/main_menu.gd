@@ -6,6 +6,15 @@ extends CanvasLayer
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	continue_btn.disabled = not FileAccess.file_exists("user://save.json")
+	_add_options_button()
+
+func _add_options_button() -> void:
+	var quit: Button = $MenuBlock/QuitButton
+	var options: Button = quit.duplicate(0)
+	options.text = "OPTIONS"
+	options.pressed.connect(func(): OptionsMenu.open(self))
+	$MenuBlock.add_child(options)
+	$MenuBlock.move_child(options, quit.get_index())
 
 func _on_new_run_button_pressed() -> void:
 	if FileAccess.file_exists("user://save.json"):

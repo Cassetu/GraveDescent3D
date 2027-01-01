@@ -81,9 +81,14 @@ func _ready() -> void:
 	move_speed = GameManager.get_move_speed()
 	roll_cooldown = GameManager.get_roll_cooldown()
 	stamina_regen_rate = GameManager.get_effective_stamina_regen()
-	hp = GameManager.player_current_hp if GameManager.player_current_hp != -1 else max_hp
+	hp = GameManager.player_current_hp if GameManager.player_current_hp > 0 else max_hp
 	stamina = GameManager.player_current_stamina if GameManager.player_current_stamina != -1.0 else max_stamina
-	_base_fov = camera.fov
+	apply_settings()
+func apply_settings() -> void:
+	mouse_sensitivity = Settings.BASE_SENSITIVITY * Settings.sensitivity
+	_base_fov = Settings.fov
+	camera.fov = _base_fov
+
 func save_state() -> void:
 	GameManager.save_player_state(hp, stamina)
 func _unhandled_input(event: InputEvent) -> void:

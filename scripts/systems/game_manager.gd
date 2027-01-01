@@ -21,6 +21,7 @@ var current_room_path: String = ""
 var bosses_defeated: int = 0
 
 func _ready() -> void:
+	Settings.load_file()
 	load_save()
 	#reset_save() #TODO: DELETE WHEN PUBLIsh GAME 
 	#print("Reset Save Complete")

@@ -71,4 +71,17 @@ func death() -> void:
 	_play("dead_1", 34.1, 37.06, false)
 
 func _on_anim_finished(_anim_name: String) -> void:
+	if _stop_at <= 0.0:
+		return
+	if _hold_last_frame:
+		_stop_at = 0.0
+		return
+	if _loop:
+		anim_player.play(_current)
+		anim_player.seek(_start_at, true)
+		return
 	_stop_at = 0.0
+	var cb = _finished_callback
+	_finished_callback = Callable()
+	if cb.is_valid():
+		cb.call()

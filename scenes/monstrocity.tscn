@@ -40,7 +40,7 @@ size = Vector2(1, 1)
 script = ExtResource("1_fe6js")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94189453, 0.4906478)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2751415, 0.4906478)
 shape = SubResource("SphereShape3D_p2tuq")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]

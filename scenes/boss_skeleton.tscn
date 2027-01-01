@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://cyh4squv7tjq6"]
 
 [ext_resource type="Script" uid="uid://d0jh5hggueoxj" path="res://scripts/enemies/boss_skeleton.gd" id="1_otj14"]
-[ext_resource type="PackedScene" uid="uid://dwi1caeo5fuao" path="res://assets/enemies/boss_skeleton/tillagemon_boss_skeleton.glb" id="2_0t6rc"]
+[ext_resource type="PackedScene" uid="uid://c6s0g37b854x2" path="res://scenes/sceneAssets/enemies/boss_skeleton.tscn" id="2_otj14"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_16bym"]
 radius = 1.5
@@ -16,5 +16,5 @@ shape = SubResource("CapsuleShape3D_16bym")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 
-[node name="Model" parent="." instance=ExtResource("2_0t6rc")]
-transform = Transform3D(-0.52, 0, -4.5459846e-08, 0, 0.52, 0, 4.5459846e-08, 0, -0.52, 0, 0, 0)
+[node name="Model" parent="." instance=ExtResource("2_otj14")]
+transform = Transform3D(-0.5, 0, -4.371139e-08, 0, 0.5, 0, 4.371139e-08, 0, -0.5, 0, 0, 0)

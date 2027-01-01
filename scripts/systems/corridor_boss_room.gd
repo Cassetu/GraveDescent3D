@@ -38,6 +38,8 @@ var _finished: bool = false
 var _gate_opened: bool = false
 var _gate_z: float = -INF
 var _barrier_z: float = INF
+var _supports: Dictionary = {}
+var _door: Node3D = null
 
 func _ready() -> void:
 	super._ready()
@@ -56,6 +58,7 @@ func _ready() -> void:
 	_build_cap((FIRST_SEG + 1) * SEG_LENGTH, -1.0, _wall_mat)
 	_build_alcove()
 	_build_breach()
+	_split_gate()
 
 	boss.visible = false
 	exit_area.monitoring = false
@@ -218,7 +221,7 @@ func _place_support(holder: Node3D, k: int) -> void:
 	var z := k * SEG_LENGTH + 1.0
 	if absf(z - _gate_z) < 9.0:
 		return
-	Timber.support(holder, Vector3(0, 0, z), 0.0, 3.8, 3.8, 4.8, _rng)
+	_supports[k] = Timber.support(holder, Vector3(0, 0, z), 0.0, 3.8, 3.8, 4.8, _rng)
 
 func _place_torch(holder: Node3D, k: int) -> void:
 	var z := k * SEG_LENGTH + 6.0
@@ -233,7 +236,7 @@ func _add_torch(holder: Node3D, side: float, z: float) -> void:
 	holder.add_child(torch)
 	torch.transform = Transform3D(Basis(Vector3.UP, -side * PI / 2).scaled(Vector3.ONE * 1.4), Vector3(wall.x - side * 0.03, wall.y, z))
 
-func _build_cap(z: float, facing: float, mat: Material) -> void:
+func _build_cap(z: float, facing: float, mat: Material, solid: bool = true) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var hub := Vector3(0, 2.0, z)
@@ -244,7 +247,8 @@ func _build_cap(z: float, facing: float, mat: Material) -> void:
 		_quad(st, hub, a, b, hub, toward)
 	_quad(st, hub, _surface(0.0, z), _surface(1.0, z), hub, toward)
 	_mesh_node(self, st, mat)
-	_solid(self, Vector3(14, 8, 0.5), Vector3(0, 4, z))
+	if solid:
+		_solid(self, Vector3(14, 8, 0.5), Vector3(0, 4, z))
 
 func _build_alcove() -> void:
 	var holder := Node3D.new()
@@ -371,6 +375,136 @@ func _make_shard(poly: PackedVector2Array, arc: float) -> void:
 	body.position = middle
 	add_child(body)
 	_shards.append(body)
+
+func _split_gate() -> void:
+	var source: MeshInstance3D = exit_gate.find_children("*", "MeshInstance3D", true, false)[0]
+	var arrays := source.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var material := source.get_active_material(0)
+
+	var ids := PackedInt32Array()
+	var welded := {}
+	var parents := PackedInt32Array()
+	for p in points:
+		var key := Vector3i(p * 1000.0)
+		if not welded.has(key):
+			welded[key] = parents.size()
+			parents.append(parents.size())
+		ids.append(welded[key])
+	var root := func(i: int) -> int:
+		while parents[i] != i:
+			i = parents[i]
+		return i
+	for t in range(0, indices.size(), 3):
+		for j in [1, 2]:
+			var a: int = root.call(ids[indices[t]])
+			var b: int = root.call(ids[indices[t + j]])
+			if a != b:
+				parents[a] = b
+
+	var to_gate := exit_gate.global_transform.affine_inverse() * source.global_transform
+	var bounds := {}
+	for i in points.size():
+		var part: int = root.call(ids[i])
+		var p := to_gate * points[i]
+		bounds[part] = bounds[part].expand(p) if bounds.has(part) else AABB(p, Vector3.ZERO)
+
+	var door_indices := PackedInt32Array()
+	var frame_indices := PackedInt32Array()
+	for t in range(0, indices.size(), 3):
+		var part: int = root.call(ids[indices[t]])
+		var is_door: bool = bounds[part].size.x < 6.0
+		for j in 3:
+			if is_door:
+				door_indices.append(indices[t + j])
+			else:
+				frame_indices.append(indices[t + j])
+
+	var door := MeshInstance3D.new()
+	door.mesh = _mesh_from(arrays, door_indices, material)
+	source.get_parent().add_child(door)
+	door.transform = source.transform
+	source.mesh = _mesh_from(arrays, frame_indices, material)
+
+	_door = Node3D.new()
+	exit_gate.add_child(_door)
+	door.reparent(_door)
+	exit_gate.get_node("GateBody").reparent(_door)
+
+func _mesh_from(arrays: Array, indices: PackedInt32Array, material: Material) -> ArrayMesh:
+	var data := arrays.duplicate()
+	data[Mesh.ARRAY_INDEX] = indices
+	for channel in range(Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_BONES):
+		data[channel] = null
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+	mesh.surface_set_material(0, material)
+	return mesh
+
+func _break_supports() -> void:
+	for k in _supports.keys():
+		var frame = _supports[k]
+		if not is_instance_valid(frame):
+			_supports.erase(k)
+			continue
+		var z: float = frame.position.z
+		if z < 18.0 and boss.global_position.z - z < 1.2:
+			_supports.erase(k)
+			_break_support(frame)
+			_collapse(frame.get_parent(), z + 3.2)
+
+func _break_support(frame: Node3D) -> void:
+	for child in frame.get_children():
+		if child is StaticBody3D:
+			child.queue_free()
+			continue
+		var piece := child as MeshInstance3D
+		var bounds := piece.mesh.get_aabb()
+		var body := RigidBody3D.new()
+		body.collision_layer = 0
+		body.collision_mask = 1
+		body.mass = 8.0
+		frame.add_child(body)
+		body.transform = piece.transform
+		piece.reparent(body)
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = (bounds.size * 0.65).max(Vector3.ONE * 0.1)
+		shape.shape = box
+		shape.position = bounds.get_center()
+		body.add_child(shape)
+		body.linear_velocity = Vector3(-body.position.x * _rng.randf_range(0.2, 0.9), _rng.randf_range(-1.0, 3.0), _rng.randf_range(-4.0, 1.0))
+		body.angular_velocity = Vector3(_rng.randf_range(-4, 4), _rng.randf_range(-4, 4), _rng.randf_range(-4, 4))
+
+func _collapse(holder: Node3D, z: float) -> void:
+	var first := -2 if z > BREACH_Z0 and z < BREACH_Z1 else 0
+	for col in range(first, 7):
+		for row in 5:
+			var x := -3.9 + col * 1.3 + _rng.randf_range(-0.3, 0.3)
+			var y := 0.4 + row * 1.25 + _rng.randf_range(-0.3, 0.3)
+			_drop_rock(holder, Vector3(x, y, z + _rng.randf_range(-0.6, 0.6) + row * 0.25), _rng.randf_range(1.5, 2.0))
+	for i in 40:
+		var size := _rng.randf_range(0.25, 0.8)
+		_drop_rock(holder, Vector3(_rng.randf_range(-4.0, 4.0), size * 0.3, z - _rng.randf_range(0.6, 2.2)), size)
+
+	_dust(Vector3(0, 2.0, z - 1.0))
+	_player.apply_shake(0.07, 0.8)
+	var sound := Sfx.play(self, "wall_burst", 2.0, 0.15)
+	if sound:
+		sound.position = Vector3(0, 2.0, z)
+
+func _drop_rock(holder: Node3D, target: Vector3, size: float) -> void:
+	var rock := MeshInstance3D.new()
+	rock.mesh = _rocks[_rng.randi() % _rocks.size()]
+	rock.material_override = _loose_mat
+	rock.scale = Vector3(size, size * _rng.randf_range(0.7, 1.0), size)
+	rock.rotation = Vector3(_rng.randf() * TAU, _rng.randf() * TAU, _rng.randf() * TAU)
+	rock.position = Vector3(target.x, HEIGHT + _rng.randf_range(0.5, 2.5), target.z)
+	holder.add_child(rock)
+	var fall := rock.create_tween()
+	fall.tween_property(rock, "position", target, _rng.randf_range(0.35, 0.8))\
+		.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 
 func _on_trigger(body: Node3D) -> void:
 	if _started or not body is Player:
@@ -501,6 +635,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if not _finished:
 		_barrier_z = boss.global_position.z - 0.8
+		_break_supports()
 	if _player.global_position.z > _barrier_z:
 		_player.global_position.z = _barrier_z
 	if _gate_opened:
@@ -533,14 +668,16 @@ func _on_boss_defeated() -> void:
 	var black := StandardMaterial3D.new()
 	black.albedo_color = Color.BLACK
 	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_build_cap(_gate_z - 8.0, 1.0, black)
-	exit_area.position = Vector3(0, 2, _gate_z - 3.0)
+	black.disable_fog = true
+	_build_cap(_gate_z - 0.7, 1.0, black, false)
+	_solid(self, Vector3(14, 8, 0.5), Vector3(0, 4, _gate_z - 1.8))
+	exit_area.position = Vector3(0, 2, _gate_z - 0.3)
 
 func _open_gate() -> void:
 	_gate_opened = true
 	Sfx.play(exit_gate, "gate_raise", 4.0)
 	var tween := create_tween()
-	tween.tween_property(exit_gate, "position:y", 7.2, 2.8)\
+	tween.tween_property(_door, "position:y", 5.3, 2.8)\
 		.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	await tween.finished
 	exit_area.monitoring = true

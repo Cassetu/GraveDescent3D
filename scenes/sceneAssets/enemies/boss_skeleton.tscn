@@ -1,0 +1,32 @@
+[gd_scene load_steps=7 format=3 uid="uid://c6s0g37b854x2"]
+
+[ext_resource type="PackedScene" uid="uid://dwi1caeo5fuao" path="res://assets/enemies/boss_skeleton/tillagemon_boss_skeleton.glb" id="1_wujts"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_2l2xm"]
+load_path = "res://.godot/imported/tillagemon_boss_skeleton_3.png-ea199117f9c9008e13d529745e6f2a10.s3tc.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_xaxlp"]
+load_path = "res://.godot/imported/tillagemon_boss_skeleton_4.png-b38611096de5396f39848263cf1e80c7.s3tc.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_c0smo"]
+load_path = "res://.godot/imported/tillagemon_boss_skeleton_5.png-b1a403965b19484dea5b3d3e132cbe33.s3tc.ctex"
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dltp1"]
+load_path = "res://.godot/imported/tillagemon_boss_skeleton_4.png-b38611096de5396f39848263cf1e80c7.s3tc.ctex"
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8f6u1"]
+resource_name = "TillagemonBoss01_01_M_Inst"
+cull_mode = 2
+albedo_texture = SubResource("CompressedTexture2D_2l2xm")
+metallic_specular = 0.2
+metallic_texture = SubResource("CompressedTexture2D_xaxlp")
+metallic_texture_channel = 2
+roughness_texture = SubResource("CompressedTexture2D_dltp1")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = SubResource("CompressedTexture2D_c0smo")
+
+[node name="Sketchfab_Scene" instance=ExtResource("1_wujts")]
+
+[node name="Object_8" parent="Sketchfab_model/fc45dbe88f0d4f38a4e2fa0de7e32d91_fbx/Object_2/RootNode/Object_4/Skeleton3D" index="1"]
+material_override = SubResource("StandardMaterial3D_8f6u1")

@@ -102,7 +102,7 @@ static func _band(parent: Node3D, pos: Vector3, size: Vector3) -> void:
 	node.position = pos
 	parent.add_child(node)
 
-static func support(parent: Node3D, centre: Vector3, yaw: float, left: float, right: float, height: float, rng: RandomNumberGenerator) -> void:
+static func support(parent: Node3D, centre: Vector3, yaw: float, left: float, right: float, height: float, rng: RandomNumberGenerator) -> Node3D:
 	var frame := Node3D.new()
 	frame.position = centre
 	frame.rotation.y = yaw
@@ -128,3 +128,4 @@ static func support(parent: Node3D, centre: Vector3, yaw: float, left: float, ri
 	_piece(frame, Vector3(-left - 0.45, height + 0.2, 0), Vector3(right + 0.45, height + 0.2 + rng.randf_range(-0.1, 0.1), 0), 0.44, rng)
 	_piece(frame, Vector3(-left * 0.55, height + 0.5, -0.9), Vector3(-left * 0.55, height + 0.5, 0.9), 0.18, rng)
 	_piece(frame, Vector3(right * 0.55, height + 0.5, -0.9), Vector3(right * 0.55, height + 0.5, 0.9), 0.18, rng)
+	return frame
